@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Expense } from "@/types/expense";
 import { storage } from "@/lib/storage";
-import { exportToCSV } from "@/lib/utils";
 import PageLayout from "@/components/PageLayout";
 import ExpenseList from "@/components/ExpenseList";
+import ExportModal from "@/components/ExportModal";
 
 export default function ExpensesPage() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -27,14 +28,6 @@ export default function ExpensesPage() {
   const handleDelete = (id: string) => {
     const newExpenses = storage.deleteExpense(id);
     setExpenses(newExpenses);
-  };
-
-  const handleExport = () => {
-    if (expenses.length === 0) {
-      alert("No expenses to export");
-      return;
-    }
-    exportToCSV(expenses);
   };
 
   if (isLoading) {
@@ -54,9 +47,9 @@ export default function ExpensesPage() {
     >
       <div className="mb-6 flex justify-end">
         <button
-          onClick={handleExport}
+          onClick={() => setIsExportModalOpen(true)}
           disabled={expenses.length === 0}
-          className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-md hover:from-green-700 hover:to-green-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg"
         >
           <svg
             className="mr-2 h-5 w-5"
@@ -71,7 +64,7 @@ export default function ExpensesPage() {
               d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
             />
           </svg>
-          Export to CSV
+          Advanced Export
         </button>
       </div>
 
@@ -79,6 +72,13 @@ export default function ExpensesPage() {
         expenses={expenses}
         onEdit={handleEdit}
         onDelete={handleDelete}
+      />
+
+      {/* Advanced Export Modal */}
+      <ExportModal
+        expenses={expenses}
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
       />
     </PageLayout>
   );
