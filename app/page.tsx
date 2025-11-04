@@ -3,15 +3,17 @@
 import { useEffect, useState } from "react";
 import { Expense } from "@/types/expense";
 import { storage } from "@/lib/storage";
-import { calculateSummary, formatCurrency, exportToCSV } from "@/lib/utils";
+import { calculateSummary, formatCurrency } from "@/lib/utils";
 import PageLayout from "@/components/PageLayout";
 import SummaryCard from "@/components/SummaryCard";
 import SpendingChart from "@/components/SpendingChart";
+import CloudExportPanel from "@/components/CloudExportPanel";
 import Link from "next/link";
 
 export default function Home() {
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isCloudPanelOpen, setIsCloudPanelOpen] = useState(false);
 
   useEffect(() => {
     setExpenses(storage.getExpenses());
@@ -19,14 +21,6 @@ export default function Home() {
   }, []);
 
   const summary = calculateSummary(expenses);
-
-  const handleExport = () => {
-    if (expenses.length === 0) {
-      alert("No expenses to export");
-      return;
-    }
-    exportToCSV(expenses);
-  };
 
   if (isLoading) {
     return (
@@ -256,8 +250,8 @@ export default function Home() {
               </Link>
 
               <button
-                onClick={handleExport}
-                className="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors"
+                onClick={() => setIsCloudPanelOpen(true)}
+                className="inline-flex items-center px-4 py-2 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-md hover:from-indigo-700 hover:via-purple-700 hover:to-pink-700 transition-all shadow-lg hover:shadow-xl"
               >
                 <svg
                   className="mr-2 h-5 w-5"
@@ -269,10 +263,10 @@ export default function Home() {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth={2}
-                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
                   />
                 </svg>
-                Export to CSV
+                Cloud Export Hub
               </button>
             </div>
           </div>
@@ -313,6 +307,13 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Cloud Export Panel */}
+      <CloudExportPanel
+        expenses={expenses}
+        isOpen={isCloudPanelOpen}
+        onClose={() => setIsCloudPanelOpen(false)}
+      />
     </PageLayout>
   );
 }
